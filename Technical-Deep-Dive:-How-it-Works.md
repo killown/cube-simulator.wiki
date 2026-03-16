@@ -11,7 +11,7 @@ Optional fields (`ipc_delta_ms`, `cpu_frame_ms`, `slack_ms`, `gpu_time_ms`) are 
 - **`ideal_ms`** — Target vblank period (e.g., `6.0606 ms` at 165 Hz). Sourced from DRM connector data when available, falling back to winit monitor queries.
 - **`drift_ms`** — Signed deviation from the nearest ideal vblank boundary. `+` = late, `−` = early. This is a **modulo** calculation: it identifies the offset from the *nearest* pulse, not an accumulated total.
 - **`drift_ns`** — The same signed drift at raw nanosecond precision. Use this for sub-microsecond analysis or feeding correction loops where float truncation in `drift_ms` would introduce noise.
-- **`vblank_mul`** — How many vblank periods this frame consumed: `max(1, round(delta_ms / ideal_ms))`. `1` = on time, `2` = one missed slot.
+- **[vblank_mul](https://github.com/killown/cube-simulator/wiki/vblank_mul)** — How many vblank periods this frame consumed: `max(1, round(delta_ms / ideal_ms))`. `1` = on time, `2` = one missed slot.
 - **`sync`** — Frame sync quality score 0–100. Computed as $100 \times (1 - \frac{|drift\_ms|}{ideal\_ms / 2})$. A score of 100 means the frame landed perfectly on a vblank pulse.
 - **`ipc_delta_ms`** _(optional)_ — Instantaneous inter-frame interval change: `delta_ms[n] − delta_ms[n−1]`. This is the raw jitter signal. Its primary use is detecting **double-buffer ping-pong**: a compositor locked into alternating fast/slow delivery will produce a systematic sign-alternation here.
 - **`cpu_frame_ms`** _(optional)_ — CPU-observed total frame time from `RedrawRequested` to `present()`. Measured via `std::time::Instant`.

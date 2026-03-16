@@ -138,20 +138,6 @@ target/release/frame-test
 
 > **Note on FPS Reliability:** The **Low-End Shader** is animation-dependent due to analytic early-exits. Use the **High-End Shader** (SDF raymarcher) for all official compositor benchmarking, as its GPU cost is constant regardless of cube positions.
 
-### Advanced Metrics & Diagnostics
-
-- **HW Verified (Telemetry Flag)**
-  When `hw_verified` is `false` (e.g., DRM unavailable), metrics like **JIT** and **FTV** are derived from CPU-side `Instant` deltas. **Warning:** On "Mailbox" compositors, CPU deltas can artificially deflate jitter because the CPU thinks it is hitting a perfect interval even if the hardware is skipping or tearing.
-
-- **GPU (GPU Time)**
-  Measured via `TIMESTAMP_QUERY`. Represents duration from first draw call to render pass completion.
-  - **`resolve_ms`**: Specifically measures the time taken to copy query data to the readback buffer. High values (> 0.3ms) indicate PCIe contention or driver-forced pipeline flushes.
-
-- **FTV (Frame Time Variance %)**
-  The coefficient of variation ($\frac{stddev}{mean} \times 100$). A value near **0%** means perfectly uniform delivery. High values indicate frames are "bunching" together, which the eye perceives as judder.
-
----
-
 ## Advanced Pacing & Stability
 
 - **Sustained Pressure** — An amber-yellow hollow ring appears in the top-right corner when `vblank_mul > 1` (any single frame missed its vblank slot). Fades over ~30 frames as a momentary ping.
@@ -164,7 +150,7 @@ target/release/frame-test
 - **MSD (Missed Frames)**
   A per-window counter of macro-stutters and severe application stalls. A frame is only evaluated here if its duration exceeds the configurable threshold (default: `25.0ms`). When a stall occurs, the total lost time is divided by the monitor's actual frame budget (queried at startup from the display's refresh rate) to calculate the discrete number of dropped presentation beats. This explicitly isolates true hardware/engine hitches from standard compositor noise.
 
-- **FTV (Frame Time Variance %)**
+- **[FTV](https://github.com/killown/cube-simulator/wiki/FTV)  (Frame Time Variance %)**
   The coefficient of variation of frame times within the rolling window, expressed as a percentage (`stddev / mean * 100`). This metric directly captures how evenly frames are distributed across the 1000ms budget.
 
   A value near **0%** means all frames took approximately the same time perfectly uniform delivery. A high value means frame times are spread widely: some frames complete in a few milliseconds while others take tens of milliseconds. Even if the mean FPS looks acceptable, this imbalance causes frames to bunch together and then stall, which the eye perceives as judder or skipping.

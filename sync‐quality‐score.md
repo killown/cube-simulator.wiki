@@ -62,3 +62,23 @@ Before concluding "the GPU has more power to give," confirm:
 1. Is VSync or a fixed frame-rate cap enabled?
 2. Is CPU submission time high relative to GPU execution time?
 3. Is GPU utilization % (from hardware counters) low?
+
+
+### Important Distinction: Sync ≠ Timeliness
+
+A high `sync` score means the frame landed cleanly on *a* VSync pulse, not necessarily the *intended* pulse.
+
+| Scenario | `sync` | `vblank_mul` | Interpretation |
+| :--- | :--- | :--- | :--- |
+| **Perfect JIT** | 95+ | 1 | **High-Performance:** Aligned + On-time. Minimum possible latency. |
+| **Clean Stall** | 95+ | 2+ | **Upstream Delay:** Phase-lock worked, but a CPU/GPU stall forced a skip to the next slot. |
+| **Safety Offset** | 50 | 1 | **Conservative:** Intentional 50% phase shift. Maximizes stability at the cost of half a frame of lag. |
+| **Unstable** | < 20 | 1 | **Poor Alignment:** Random drift or broken timer logic. No consistent scheduling strategy detected. |
+
+
+
+**Why this happens:** `sync` uses modulo math against the *nearest* pulse. A frame can be 24ms late at 120Hz (`vblank_mul=3`) but still have `drift_ms ≈ 0` if it lands near pulse #3.
+
+**Diagnostic tip:** If `sync > 90` but `vblank_mul > 1`, check `cpu_frame_ms` and `gpu_time_ms` for the upstream stall that caused the initial delay. The high `sync` tells you the *presentation* was clean, the high `vblank_mul` tells you the *pipeline* was late.
+
+*See [Metric Interaction Patterns](https://github.com/killown/cube-simulator/wiki/Metric-Interaction-Patterns) for more multi-metric scenarios.*

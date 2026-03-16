@@ -15,7 +15,7 @@ Optional fields (`ipc_delta_ms`, `cpu_frame_ms`, `slack_ms`, `gpu_time_ms`) are 
 - **`sync`** — Frame sync quality score 0–100. Computed as $100 \times (1 - \frac{|drift\_ms|}{ideal\_ms / 2})$. A score of 100 means the frame landed perfectly on a vblank pulse.
 - **`ipc_delta_ms`** _(optional)_ — Instantaneous inter-frame interval change: `delta_ms[n] − delta_ms[n−1]`. This is the raw jitter signal. Its primary use is detecting **double-buffer ping-pong**: a compositor locked into alternating fast/slow delivery will produce a systematic sign-alternation here.
 - **`cpu_frame_ms`** _(optional)_ — CPU-observed total frame time from `RedrawRequested` to `present()`. Measured via `std::time::Instant`.
-- **`slack_ms`** _(optional)_ — the time remaining between the GPU finishing its work and the Hardware VSync deadline.
+- **[slack_ms](https://github.com/killown/cube-simulator/wiki/slack_ms)** _(optional)_ — the time remaining between the GPU finishing its work and the Hardware VSync deadline.
 
 ### Present Mode Diagnostics
 

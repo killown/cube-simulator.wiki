@@ -6,7 +6,7 @@ When single-metric analysis is insufficient, use these patterns to interpret met
 
 ### Pattern: High Sync + High vblank_mul
 **Symptom:** `sync > 90` but `vblank_mul ≥ 2`  
-**Interpretation:** The frame aligned cleanly to a *later* VSync pulse. Phase-locking worked; timeliness failed.  
+**Interpretation:** The frame aligned cleanly to a *later* VSync pulse. Phase-locking worked, timeliness failed.  
 **Likely Causes:**
 * CPU submission stall delayed GPU start.
 * Resource streaming hitch blocked command buffer.

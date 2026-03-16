@@ -6,7 +6,7 @@ The `.json` frame log provides nanosecond-resolution insight for every scanout e
 
 Optional fields (`ipc_delta_ms`, `cpu_frame_ms`, `slack_ms`, `gpu_time_ms`) are omitted from a record entirely when the backend cannot supply the required source data, never defaulted to zero.
 
-- **`ts_ns`** — Absolute KMS/WSI presentation timestamp in nanoseconds (`CLOCK_MONOTONIC`). On Linux/DRM, this is sourced via `ktime_get()` in the kernel's vblank interrupt handler. This is the "source of truth"—it is recorded in the interrupt domain, bypassing Wayland IPC jitter.
+- **`ts_ns`** — Absolute KMS/WSI presentation timestamp in nanoseconds (`CLOCK_MONOTONIC`). On Linux/DRM, this is sourced via `ktime_get()` in the kernel's vblank interrupt handler. This is the "source of truth", it is recorded in the interrupt domain, bypassing Wayland IPC jitter.
 - **[delta_ms](https://github.com/killown/cube-simulator/wiki/delta_ms)** — Actual time elapsed between consecutive hardware scan-outs. The only timing value that compositor scheduling policy cannot fabricate.
 - **[ideal_ms](https://github.com/killown/cube-simulator/wiki/ideal_ms)** — Target vblank period (e.g., `6.0606 ms` at 165 Hz). Sourced from DRM connector data when available, falling back to winit monitor queries.
 - **[drift_ms](https://github.com/killown/cube-simulator/wiki/drift_ms)** — Signed deviation from the nearest ideal vblank boundary. `+` = late, `−` = early.

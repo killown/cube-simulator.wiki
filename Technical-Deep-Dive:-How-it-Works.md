@@ -9,7 +9,7 @@ Optional fields (`ipc_delta_ms`, `cpu_frame_ms`, `slack_ms`, `gpu_time_ms`) are 
 - **`ts_ns`** — Absolute KMS/WSI presentation timestamp in nanoseconds (`CLOCK_MONOTONIC`). On Linux/DRM, this is sourced via `ktime_get()` in the kernel's vblank interrupt handler. This is the "source of truth"—it is recorded in the interrupt domain, bypassing Wayland IPC jitter.
 - **`delta_ms`** — Actual time elapsed between consecutive hardware scan-outs. The only timing value that compositor scheduling policy cannot fabricate.
 - **`ideal_ms`** — Target vblank period (e.g., `6.0606 ms` at 165 Hz). Sourced from DRM connector data when available, falling back to winit monitor queries.
-- **`drift_ms`** — Signed deviation from the nearest ideal vblank boundary. `+` = late, `−` = early. This is a **modulo** calculation: it identifies the offset from the *nearest* pulse, not an accumulated total.
+- **[drift_ms](https://github.com/killown/cube-simulator/wiki/drift_ms)** — Signed deviation from the nearest ideal vblank boundary. `+` = late, `−` = early.
 - **[drift_ns](https://github.com/killown/cube-simulator/wiki/drift_ns)** — The same signed drift at raw nanosecond precision. Use this for sub-microsecond analysis or feeding correction loops where float truncation in `drift_ms` would introduce noise.
 - **[vblank_mul](https://github.com/killown/cube-simulator/wiki/vblank_mul)** — How many vblank periods this frame consumed: `max(1, round(delta_ms / ideal_ms))`. `1` = on time, `2` = one missed slot.
 - **[sync](https://github.com/killown/cube-simulator/wiki/sync%E2%80%90quality%E2%80%90score)** — Frame sync quality score 0–100. A score of 100 means the frame landed perfectly on a vblank pulse.

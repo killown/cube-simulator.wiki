@@ -13,6 +13,7 @@ Optional fields (`ipc_delta_ms`, `cpu_frame_ms`, `slack_ms`, `gpu_time_ms`) are 
 - **[drift_ns](https://github.com/killown/cube-simulator/wiki/drift_ns)** — The same signed drift at raw nanosecond precision. Use this for sub-microsecond analysis or feeding correction loops where float truncation in `drift_ms` would introduce noise.
 - **[vblank_mul](https://github.com/killown/cube-simulator/wiki/vblank_mul)** — How many vblank periods this frame consumed: `max(1, round(delta_ms / ideal_ms))`. `1` = on time, `2` = one missed slot.
 - **[sync](https://github.com/killown/cube-simulator/wiki/sync%E2%80%90quality%E2%80%90score)** — Frame sync quality score 0–100. A score of 100 means the frame landed perfectly on a vblank pulse.
+- **[sync_var](https://github.com/killown/cube-simulator/wiki/sync_var)** — **Sync Variance (SVA)**. Represents the statistical standard deviation of the `sync` scores over a sliding window. While `sync` measures the alignment of a single frame, SVA measures the stability of that alignment over time.
 - **[ipc_delta_ms](https://github.com/killown/cube-simulator/wiki/ipc_delta_ms)** _(optional)_ — Instantaneous inter-frame interval change: `delta_ms[n] − delta_ms[n−1]`. This is the raw jitter signal.
 - **[cpu_frame_ms](https://github.com/killown/cube-simulator/wiki/cpu_frame_ms)** _(optional)_ — CPU-observed total frame time from `RedrawRequested` to `present()`. Measured via `std::time::Instant`.
 - **[slack_ms](https://github.com/killown/cube-simulator/wiki/slack_ms)** _(optional)_ — the time remaining between the GPU finishing its work and the Hardware VSync deadline.
@@ -167,6 +168,10 @@ target/release/frame-test
 
 - **[SYN](https://github.com/killown/cube-simulator/wiki/sync%E2%80%90quality%E2%80%90score) (Sync Score)**
   A phase-locked alignment metric (0–100) representing how consistently the application's presentation hits the monitor's VSync intervals. A score of **100** indicates perfect phase-alignment with the display's hardware clock. A dropping score indicates "VBlank drift," where the application is losing its synchronization with the compositor, often a precursor to dropped frames or fluctuating latency.
+
+- **[SVA](https://github.com/killown/cube-simulator/wiki/sync_var) (Sync Variance)**
+  The statistical standard deviation of the **SYN** score over a sliding window. While the Sync Score measures the alignment of a single frame, SVA captures the stability of that alignment over time. A value near **0** indicates a rock-solid phase-lock, proving the compositor is hitting its target with sub-millisecond precision. A high SVA indicates "scheduling jitter," where the compositor is hunting for the pulse or being displaced by OS background noise, leading to a nervous or inconsistent motion cadence.
+
 
 > **Example:** A sequence of `[5ms, 48ms, 6ms, 47ms]` averages to roughly 19 FPS, but the near-zero gaps between paired frames make the presentation look as if frames are being skipped entirely, because two frames arrive nearly simultaneously followed by a long gap. FTV will read high in this scenario while JIT and FPS alone may not tell the full story.
 

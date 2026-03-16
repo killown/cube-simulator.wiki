@@ -13,7 +13,7 @@ Optional fields (`ipc_delta_ms`, `cpu_frame_ms`, `slack_ms`, `gpu_time_ms`) are 
 - **[drift_ns](https://github.com/killown/cube-simulator/wiki/drift_ns)** — The same signed drift at raw nanosecond precision. Use this for sub-microsecond analysis or feeding correction loops where float truncation in `drift_ms` would introduce noise.
 - **[vblank_mul](https://github.com/killown/cube-simulator/wiki/vblank_mul)** — How many vblank periods this frame consumed: `max(1, round(delta_ms / ideal_ms))`. `1` = on time, `2` = one missed slot.
 - **[sync](https://github.com/killown/cube-simulator/wiki/sync%E2%80%90quality%E2%80%90score)** — Frame sync quality score 0–100. A score of 100 means the frame landed perfectly on a vblank pulse.
-- **[ipc_delta_ms](https://github.com/killown/cube-simulator/wiki/ipc_delta_ms)** _(optional)_ — Instantaneous inter-frame interval change: `delta_ms[n] − delta_ms[n−1]`. This is the raw jitter signal. Its primary use is detecting **double-buffer ping-pong**: a compositor locked into alternating fast/slow delivery will produce a systematic sign-alternation here.
+- **[ipc_delta_ms](https://github.com/killown/cube-simulator/wiki/ipc_delta_ms)** _(optional)_ — Instantaneous inter-frame interval change: `delta_ms[n] − delta_ms[n−1]`. This is the raw jitter signal.
 - **[cpu_frame_ms](https://github.com/killown/cube-simulator/wiki/cpu_frame_ms)** _(optional)_ — CPU-observed total frame time from `RedrawRequested` to `present()`. Measured via `std::time::Instant`.
 - **[slack_ms](https://github.com/killown/cube-simulator/wiki/slack_ms)** _(optional)_ — the time remaining between the GPU finishing its work and the Hardware VSync deadline.
 

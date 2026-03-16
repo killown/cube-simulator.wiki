@@ -16,6 +16,10 @@ Optional fields (`ipc_delta_ms`, `cpu_frame_ms`, `slack_ms`, `gpu_time_ms`) are 
 - **[ipc_delta_ms](https://github.com/killown/cube-simulator/wiki/ipc_delta_ms)** _(optional)_ — Instantaneous inter-frame interval change: `delta_ms[n] − delta_ms[n−1]`. This is the raw jitter signal.
 - **[cpu_frame_ms](https://github.com/killown/cube-simulator/wiki/cpu_frame_ms)** _(optional)_ — CPU-observed total frame time from `RedrawRequested` to `present()`. Measured via `std::time::Instant`.
 - **[slack_ms](https://github.com/killown/cube-simulator/wiki/slack_ms)** _(optional)_ — the time remaining between the GPU finishing its work and the Hardware VSync deadline.
+- **[micro_driver_ms](https://github.com/killown/cube-simulator/wiki/micro-ms)** _(optional)_ — CPU-side overhead within the graphics driver to translate API calls and submit the command buffer to hardware.
+- **[micro_resolve_ms](https://github.com/killown/cube-simulator/wiki/micro-ms)** _(optional)_ — Time spent on finalization tasks like MSAA resolve or buffer downsampling.
+- **[micro_total_ms](https://github.com/killown/cube-simulator/wiki/micro-ms)** _(optional)_ — The aggregate hardware occupancy time, summing driver submission, raw GPU execution, and resolve phases.
+
 
 ### Present Mode Diagnostics
 
@@ -144,7 +148,7 @@ target/release/frame-test
 
 - **Stutter Flash** — A red filled diamond overlays the ring when the rolling `vblank_mul` EMA exceeds `1.15`, the compositor is consistently missing deadlines, not just spiking. Lingers ~45 frames.
 
-- **JIT (Jitter)**
+- **[JIT](https://github.com/killown/cube-simulator/wiki/JIT) (Jitter)**
   The average variance (in milliseconds) between consecutive frame times. Calculated as the mean of `abs(frame_time[i] - frame_time[i-1])`. High jitter indicates inconsistent frame pacing. Even if the application averages a perfect 60 FPS (16.6ms), alternating between 10ms and 23ms frames will produce a visually unpleasant micro-stuttering experience.
 
 - **[MSD](https://github.com/killown/cube-simulator/wiki/msd) (Missed Frames)**
@@ -158,7 +162,7 @@ target/release/frame-test
 - **[CPU](https://github.com/killown/cube-simulator/wiki/cpu_frame_ms) (CPU Time)**
   The total time in milliseconds spent on the host processor to prepare and submit a frame. This includes input processing, world state updates, and encoding the `wgpu` command buffer. High CPU time relative to the frame budget suggests the application is "CPU bound," which can lead to input lag and frame drops even if the GPU is idle.
 
-- **GPU (GPU Time)**
+- **[GPU](https://github.com/killown/cube-simulator/wiki/gpu_time_ms) (GPU Time)**
   The actual hardware execution time on the graphics card, measured via `TIMESTAMP_QUERY`. This represents the duration from when the GPU starts processing the first draw call to when the final render pass completes. By comparing this against the frame budget, you can determine if the shader complexity or cube count is exceeding the hardware's fill rate or compute throughput.
 
 - **[SYN](https://github.com/killown/cube-simulator/wiki/sync%E2%80%90quality%E2%80%90score) (Sync Score)**

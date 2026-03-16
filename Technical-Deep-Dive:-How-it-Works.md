@@ -147,7 +147,7 @@ target/release/frame-test
 - **JIT (Jitter)**
   The average variance (in milliseconds) between consecutive frame times. Calculated as the mean of `abs(frame_time[i] - frame_time[i-1])`. High jitter indicates inconsistent frame pacing. Even if the application averages a perfect 60 FPS (16.6ms), alternating between 10ms and 23ms frames will produce a visually unpleasant micro-stuttering experience.
 
-- **MSD (Missed Frames)**
+- **[MSD](https://github.com/killown/cube-simulator/wiki/msd) (Missed Frames)**
   A per-window counter of macro-stutters and severe application stalls. A frame is only evaluated here if its duration exceeds the configurable threshold (default: `25.0ms`). When a stall occurs, the total lost time is divided by the monitor's actual frame budget (queried at startup from the display's refresh rate) to calculate the discrete number of dropped presentation beats. This explicitly isolates true hardware/engine hitches from standard compositor noise.
 
 - **[FTV](https://github.com/killown/cube-simulator/wiki/FTV)  (Frame Time Variance %)**

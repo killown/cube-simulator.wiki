@@ -11,7 +11,7 @@
 ---
 
 ### The Dynamic Threshold (The 1.4x / +4ms Rule)
-The tool calculates a **Dynamic Risk-Zone** based on your monitor's refresh rate ($Hz$). This "tripwire" is positioned at the edge of stability—the point where jitter becomes high enough to threaten the next vblank pulse.
+The tool calculates a **Dynamic Risk-Zone** based on your monitor's refresh rate ($Hz$). This "tripwire" is positioned at the edge of stability, the point where jitter becomes high enough to threaten the next vblank pulse.
 
 $$ActiveThreshold = FrameBudget + \min(4.0ms, FrameBudget \times 0.4)$$
 

@@ -258,7 +258,7 @@ correction  = P_term + I_term
 
 - **P alone** - leaves a steady-state offset equal to `fixed_gpu_latency / Kp`. The GPU always takes some fixed time (driver overhead, PCIe DMA) that is not a round multiple of `ideal_period_ns`. P cannot eliminate this offset without infinite gain.
 - **I term** - integrates the offset away over time. At `Ki = 0.02` and 120 Hz, a 1 ms fixed latency is eliminated in approximately 50 frames (~400 ms).
-- **D term** - amplifies measurement noise. `phase_drift_ns` has kernel timer jitter of ±50–100 µs; a derivative would see large instantaneous rate-of-change from jitter and inject corrections larger than the drift itself. Dropped.
+- **D term** - amplifies measurement noise. `phase_drift_ns` has kernel timer jitter of ±50–100 µs, a derivative would see large instantaneous rate-of-change from jitter and inject corrections larger than the drift itself. Dropped.
 
 ### Anti-windup
 
@@ -316,7 +316,7 @@ Three properties make this correct:
 Both `clock_nanosleep(CLOCK_MONOTONIC)` and `adapter.get_presentation_timestamp()` (on Vulkan/DRM backends) are in `CLOCK_MONOTONIC` nanoseconds. The deadline computed from `next_vblank_ns` (derived from `flip_ns`, which is also `CLOCK_MONOTONIC`) can be compared directly to `now_ns` without any epoch conversion.
 
 **3. EINTR handling.**  
-If a Unix signal is delivered during the sleep, `clock_nanosleep` returns `EINTR` before the target time. This is non-fatal — the controller will observe a phase error on the next frame and self-correct. No retry loop is needed.
+If a Unix signal is delivered during the sleep, `clock_nanosleep` returns `EINTR` before the target time. This is non-fatal, the controller will observe a phase error on the next frame and self-correct. No retry loop is needed.
 
 **Minimum sleep threshold:**  
 Sleeps shorter than `MIN_SLEEP_NS = 100_000 ns` (100 µs) are skipped entirely. On a tickless kernel (`CONFIG_HZ_1000`), the kernel timer wheel has ~1 ms granularity but wakeup jitter is typically 50–100 µs. A 10 µs sleep would overshoot by 5–10×, injecting more jitter than it removes. Sub-threshold corrections still accumulate in the integrator and are applied on the next frame.
